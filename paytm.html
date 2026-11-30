@@ -216,9 +216,10 @@
     const urlParams = new URLSearchParams(window.location.search);
 
     const payeeVPA = urlParams.get("vpa") || urlParams.get("pa") || "paytm.s32spgm@pty";
-    const payeeName = urlParams.get("pn") || "Paytm Merchant";
+    const payeeName = urlParams.get("pn") || "NAZMI ENTERPRISES";
     const merchantCode = "5499";
-    const orgId = "189999";
+    const posId = "1784558340301";
+    const mid = "wkNiKP78716891352636";
 
     document.getElementById("vpaDisplay").innerText = payeeVPA;
 
@@ -239,8 +240,8 @@
     document.getElementById("amountDisplay").innerText = `₹${amountFormatted}`;
     document.getElementById("refDisplay").innerText = `Ref: ${uniqueTN}`;
 
-    // Чистий P2P UPI для QR без мерчант-тегів
-    const upiString = `upi://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
+    // Paytm Dynamic QR з POS ID
+    const upiString = `upi://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&posid=${posId}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&tr=${encodeURIComponent(uniqueTN)}`;
 
     const qrContainer = document.getElementById("qrcode");
     new QRCode(qrContainer, {
@@ -252,14 +253,14 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
-    // 1. PhonePe: Чистий VPA переказ без mc/orgid/mam
+    // 1. PhonePe: Intent з posid
     function buildPhonePeUrl() {
-      return `phonepe://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
+      return `phonepe://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&posid=${posId}&am=${encodeURIComponent(amountFixed2)}&mam=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&tr=${encodeURIComponent(uniqueTN)}`;
     }
 
-    // 2. Paytm: Нативний UPI pay замість wallet
+    // 2. Paytm: Нативний виклик з posid та ref
     function buildPaytmUrl() {
-      return `paytmmp://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
+      return `paytmmp://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&posid=${posId}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&tr=${encodeURIComponent(uniqueTN)}`;
     }
 
     function buildMobikwikUrl() {

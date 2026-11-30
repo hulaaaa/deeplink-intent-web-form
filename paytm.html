@@ -239,7 +239,8 @@
     document.getElementById("amountDisplay").innerText = `₹${amountFormatted}`;
     document.getElementById("refDisplay").innerText = `Ref: ${uniqueTN}`;
 
-    const upiString = `upi://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&mode=02&orgid=${orgId}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&tr=${encodeURIComponent(uniqueTN)}`;
+    // Чистий P2P UPI для QR без мерчант-тегів
+    const upiString = `upi://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
 
     const qrContainer = document.getElementById("qrcode");
     new QRCode(qrContainer, {
@@ -251,12 +252,14 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
+    // 1. PhonePe: Чистий VPA переказ без mc/orgid/mam
     function buildPhonePeUrl() {
-      return `phonepe://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&mam=${encodeURIComponent(amountFixed2)}&cu=INR`;
+      return `phonepe://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
     }
 
+    // 2. Paytm: Нативний UPI pay замість wallet
     function buildPaytmUrl() {
-      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&comment=${encodeURIComponent(uniqueTN)}&featuretype=money_transfer`;
+      return `paytmmp://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&am=${encodeURIComponent(amountFixed2)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
     }
 
     function buildMobikwikUrl() {

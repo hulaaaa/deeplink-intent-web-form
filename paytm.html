@@ -184,7 +184,7 @@
 <body>
   <main class="card">
     <div class="amount-label">Amount to pay</div>
-    <div class="amount" id="amountDisplay">₹3100.00</div>
+    <div class="amount" id="amountDisplay">₹2313.00</div>
 
     <div class="qr-wrap" id="qrcode"></div>
 
@@ -229,7 +229,7 @@
     }
 
     const rawAmount = urlParams.get("amount");
-    const baseAmount = rawAmount ? parseFloat(rawAmount) : 3100;
+    const baseAmount = rawAmount ? parseFloat(rawAmount) : 2313;
     const amountFixed2 = baseAmount.toFixed(2);
     const amountFormatted = amountFixed2;
     const amountPaisaInt = Math.round(baseAmount * 100);

@@ -269,72 +269,42 @@
     });
 
     /*
-     * ANDROID INTENT & DIRECT APP LAUNCHERS
+     * DIRECT APP URI SCHEMES (Без викидання в Play Market)
      */
-    function isAndroid() {
-      return /Android/i.test(navigator.userAgent);
-    }
-
     function buildPhonePeUrl() {
-      const mode = urlParams.get("mode");
-
-      if (mode === "B") {
-        const payloadB = {
-          contact: { type: "EXTERNAL_MERCHANT", name: payeeName, vpa: payeeVPA },
-          p2pPaymentCheckoutParams: { checkoutType: "COLLECT", initialAmount: amountPaisaInt, note: { type: "text", message: uniqueTN }, supportedInstruments: -1 }
-        };
-        return `phonepe://native?data=${btoa(JSON.stringify(payloadB))}&id=p2ppayment`;
-      } else if (mode === "native") {
-        const payloadA = {
-          contact: { cbsName: "", nickName: "", type: "VPA", vpa: payeeVPA },
-          p2pPaymentCheckoutParams: {
-            checkoutType: "DEFAULT", transactionContext: "p2p", initialAmount: amountPaisaInt,
-            currency: "INR", allowAmountEdit: false, note: uniqueTN, disableNotesEdit: true,
-            isByDefaultKnownContact: true, shouldShowUnsavedContactBanner: false, shouldShowMaskedNumber: true,
-            disableViewHistory: true, showQrCodeOption: false, showKeyboard: true, enableSpeechToText: false, isRecurring: false
-          }
-        };
-        return `phonepe://native?data=${btoa(JSON.stringify(payloadA))}&id=p2ppayment`;
-      }
-
-      // Standard Intent
-      const queryParams = new URLSearchParams({
+      const p = new URLSearchParams({
         pa: payeeVPA,
         pn: payeeName,
+        mc: "5997",
         am: amountFixed2,
         mam: amountFixed2,
         cu: "INR",
         tn: uniqueTN,
         tr: uniqueTN,
-        mc: "5997",
         mode: "02"
       });
-
-      if (isAndroid()) {
-        return `intent://pay?${queryParams.toString()}#Intent;scheme=upi;package=com.phonepe.app;end`;
-      }
-      return `phonepe://pay?${queryParams.toString()}`;
+      return `phonepe://pay?${p.toString()}`;
     }
 
     function buildPaytmUrl() {
-      const queryParams = new URLSearchParams({
+      const p = new URLSearchParams({
         pa: payeeVPA,
         pn: payeeName,
+        mc: "5997",
         am: amountFixed2,
         cu: "INR",
         tn: uniqueTN,
         tr: uniqueTN,
-        mc: "5997",
         mode: "02"
       });
-
-      if (isAndroid()) {
-        return `intent://pay?${queryParams.toString()}#Intent;scheme=upi;package=net.one97.paytm;end`;
-      }
-      return `paytmmp://pay?${queryParams.toString()}`;
+      return `paytmmp://pay?${p.toString()}`;
     }
 
-    // Mobikwik Handler
+    // Generic UPI
+    function buildGenericUpiUrl() {
+      return upiString;
+    }
+
     function buildMobikwikUrl() {
       return `mobikwik://upi/verifyVpa?vpa=${encodeURIComponent(payeeVPA)}&amount=${encodeURIComponent(amountFixed2)}`;
     }
@@ -346,6 +316,8 @@
         window.location.href = buildPaytmUrl();
       } else if (app === "mobikwik") {
         window.location.href = buildMobikwikUrl();
+      } else if (app === "upi") {
+        window.location.href = buildGenericUpiUrl();
       }
     }
 

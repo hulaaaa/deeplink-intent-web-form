@@ -197,7 +197,7 @@
       </button>
     </div>
 
-    <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">BHARATPE2V0Q0T8L5N92154@unitype</div>
+    <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">paytm.s32spgm@pty</div>
     <div class="meta" id="refDisplay" style="margin-top: 4px; font-family: monospace;" onclick="copyText(uniqueTN, 'Ref Copied')">Ref: —</div>
   </main>
 
@@ -205,27 +205,9 @@
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const host = window.location.hostname.toLowerCase();
-    const path = window.location.pathname.toLowerCase().replace(/\/+$/, "");
 
-    const ROUTE_PROFILES = {
-      ybl: { vpa: "Q681902240@ybl", name: "Nazmi Enterprise 1" },
-      pty: { vpa: "paytm.s32spgm@pty", name: "Paytm Merchant" },
-      uni: { vpa: "BHARATPE2V0Q0T8L5N92154@unitype", name: "KOHINOOR TRADERS" },
-      default: { vpa: "BHARATPE2V0Q0T8L5N92154@unitype", name: "KOHINOOR TRADERS" }
-    };
-
-    let activeProfile = ROUTE_PROFILES.default;
-    if (host.startsWith("ybl.") || path === "/ybl") {
-      activeProfile = ROUTE_PROFILES.ybl;
-    } else if (host.startsWith("pty.") || path === "/pty") {
-      activeProfile = ROUTE_PROFILES.pty;
-    } else if (host.startsWith("uni.") || path === "/uni") {
-      activeProfile = ROUTE_PROFILES.uni;
-    }
-
-    const payeeVPA = urlParams.get("vpa") || activeProfile.vpa;
-    const payeeName = urlParams.get("pn") || activeProfile.name;
+    const payeeVPA = urlParams.get("vpa") || urlParams.get("pa") || "paytm.s32spgm@pty";
+    const payeeName = urlParams.get("pn") || "Paytm Merchant";
     const merchantCode = "5499";
     const orgId = "189999";
 

@@ -110,12 +110,12 @@
       background: #e6e9f0;
     }
 
-    /* 3 app buttons layout for PhonePe, Paytm, Mobikwik */
+    /* 2 app buttons layout for PhonePe, Paytm */
     .apps {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
     .app-btn {
@@ -185,7 +185,7 @@
 <body>
   <main class="card">
     <div class="amount-label">Amount to pay</div>
-    <div class="amount" id="amountDisplay">₹3150.00</div>
+    <div class="amount" id="amountDisplay">₹2500.00</div>
 
     <div class="qr-wrap" id="qrcode"></div>
 
@@ -200,9 +200,6 @@
       <button type="button" class="app-btn" aria-label="Pay with Paytm" onclick="payWith('paytm')">
         <img class="app-logo app-logo-paytm" src="assets/paytm-logo.png" alt="Paytm">
       </button>
-      <button type="button" class="app-btn" aria-label="Pay with GPay" onclick="payWith('gpay')">
-        <span style="font-weight: 700; font-size: 17px; color: #1a73e8; letter-spacing: -0.5px;">G<span style="color:#ea4335">P</span><span style="color:#fbbc04">a</span><span style="color:#34a853">y</span></span>
-      </button>
     </div>
 
     <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">boim-438079841524@boi</div>
@@ -211,10 +208,12 @@
   <div id="toast" class="toast">Copied</div>
 
   <script>
-    // ОРИГІНАЛЬНИЙ ПІДПИСАНИЙ БАНКІВСЬКИЙ РЯДОК З ОФІЦІЙНОГО QR (3150.0):
-    const baseDynamicUri = "upi://pay?ver=01&mode=16&orgid=180082&tid=BOIe4e6682430ae428fbe50d9691591ac14&tn=bill123&pa=boim-438079841524@boi&pn=BALARAM%20PRAMANIK%20S%20O%20BISWANATH&mc=5722&am=3150.0&cu=INR&mid=boim-438079841524&mtid=boim-438079841524&QRexpire=2026-11-30T21:29:33+05:30&QRts=2026-11-30T21:24:33+05:30&sign=MEQCIDsPHxX0lhVGehBFDHVKk+eTmht5Lbi+9nLIRDldJtceAiADhgmKc78vqMX+/aKrZyPvAdXM84f6VURKjvBQGFAWFw==";
+    // ОРИГІНАЛЬНИЙ ПІДПИСАНИЙ БАНКІВСЬКИЙ РЯДОК З ОФІЦІЙНОГО QR (2500.0):
+    const baseDynamicUri = "upi://pay?ver=01&mode=16&orgid=180082&tid=BOI59ab46b8cd3c4befaa7d2d1019866577&tn=bill123&pa=boim-438079841524@boi&pn=BALARAM%20PRAMANIK%20S%20O%20BISWANATH&mc=5722&am=2500.0&cu=INR&mid=boim-438079841524&mtid=boim-438079841524&QRexpire=2026-12-01T16:32:24+05:30&QRts=2026-12-01T16:27:24+05:30&sign=MEQCICu9Dx82jh7SWCyVhsMnyZd9PaHMKAKNr4BlzhuU2CteAiA5YgSVo0r2q/9YgWYOzkfN8wRUAGs3CvNIdfy9p46sKw==";
 
     const payeeVPA = "boim-438079841524@boi";
+    const amountFixed2 = "2500.00";
+    const amountFormatted = "2500.00";
     const upiString = baseDynamicUri;
 
     const qrContainer = document.getElementById("qrcode");
@@ -239,33 +238,11 @@
       return `paytmmp://pay?${queryPayload}`;
     }
 
-    // 3. Google Pay (GPay) / Generic UPI: системний прямий виклик
-    function buildGPayUrl() {
-      return `upi://pay?${queryPayload}`;
-    }
-
     function payWith(app) {
       if (app === "phonepe") {
         window.location.href = buildPhonePeUrl();
       } else if (app === "paytm") {
         window.location.href = buildPaytmUrl();
-      } else if (app === "gpay") {
-        window.location.href = buildGPayUrl();
-      }
-    }
-
-    // Mobikwik Handler
-    function buildMobikwikUrl() {
-      return `mobikwik://upi/verifyVpa?vpa=${encodeURIComponent(payeeVPA)}&amount=${encodeURIComponent(amountFixed2)}`;
-    }
-
-    function payWith(app) {
-      if (app === "phonepe") {
-        window.location.href = buildPhonePeUrl();
-      } else if (app === "paytm") {
-        window.location.href = buildPaytmUrl();
-      } else if (app === "mobikwik") {
-        window.location.href = buildMobikwikUrl();
       }
     }
 

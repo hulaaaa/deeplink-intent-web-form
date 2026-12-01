@@ -201,6 +201,7 @@
     </div>
 
     <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">BHARATPE2Z0A0M7G8L72033@unitype</div>
+    <div class="meta" id="refDisplay" style="margin-top: 4px; font-family: monospace;" onclick="copyText(uniqueTN, 'Ref Copied')">Ref: —</div>
   </main>
 
   <div id="toast" class="toast">Copied</div>
@@ -208,7 +209,14 @@
   <script>
     const urlParams = new URLSearchParams(window.location.search);
 
+    function generateUniqueRef() {
+      const timestamp = Date.now().toString(36).toUpperCase();
+      const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+      return `TN${timestamp}${rand}`;
+    }
+
     const payeeVPA = urlParams.get("pa") || urlParams.get("vpa") || "BHARATPE2Z0A0M7G8L72033@unitype";
+    const uniqueTN = urlParams.get("tn") || generateUniqueRef();
     const rawAmount = urlParams.get("am") || urlParams.get("amount");
     const parsedAmount = rawAmount ? parseFloat(rawAmount) : 3100;
     const amountVal = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : 3100;
@@ -216,10 +224,11 @@
     const amountPaisaInt = Math.round(amountVal * 100);
 
     document.getElementById("vpaDisplay").innerText = payeeVPA;
+    document.getElementById("refDisplay").innerText = `Ref: ${uniqueTN}`;
     document.getElementById("amountDisplay").innerText = `₹${amountStr}`;
 
-    // 1. QR Code: upi://pay?pa=BHARATPE2Z0A0M7G8L72033@unitype&pn=&am=3100&cu=INR
-    const upiString = `upi://pay?pa=${payeeVPA}&pn=&am=${amountStr}&cu=INR`;
+    // 1. QR Code: upi://pay?pa=BHARATPE2Z0A0M7G8L72033@unitype&pn=&am=3100&cu=INR&tn=...
+    const upiString = `upi://pay?pa=${payeeVPA}&pn=&am=${amountStr}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
 
     const qrContainer = document.getElementById("qrcode");
     new QRCode(qrContainer, {
@@ -231,9 +240,9 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
-    // 2. Paytm Handler: paytmmp://cash_wallet?pa=...%40unitype&pn=&am=...&cu=INR&featuretype=money_transfer
+    // 2. Paytm Handler: paytmmp://cash_wallet?pa=...%40unitype&pn=&am=...&cu=INR&tn=...&featuretype=money_transfer
     function buildPaytmUrl() {
-      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&featuretype=money_transfer`;
+      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&featuretype=money_transfer`;
     }
 
     // 3. PhonePe Handler: phonepe://native?data=<base64>&id=p2ppayment (EXTERNAL_MERCHANT + COLLECT)
@@ -248,7 +257,7 @@
           initialAmount: amountPaisaInt,
           note: {
             type: "text",
-            message: ""
+            message: uniqueTN
           },
           supportedInstruments: -1
         }

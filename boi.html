@@ -62,7 +62,7 @@
       background: #ffffff;
       border: 1px solid #e6e9f0;
       border-radius: 16px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .qr-wrap canvas,
@@ -72,23 +72,10 @@
       height: 156px;
     }
 
-    .save-btn {
-      height: 32px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+    .scan-hint {
+      font-size: 11px;
+      color: #64748b;
       margin-bottom: 18px;
-    }
-
-    .save-btn:active {
-      transform: scale(0.97);
-      background: #f1f5f9;
     }
 
     .divider {
@@ -110,12 +97,11 @@
       background: #e6e9f0;
     }
 
-    /* 3 app buttons layout for PhonePe, Paytm, Mobikwik */
     .apps {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
     .app-btn {
@@ -149,7 +135,6 @@
 
     .app-logo-phonepe { height: 24px; }
     .app-logo-paytm { height: 20px; }
-    .app-logo-mobikwik { height: 24px; width: 24px; }
 
     .meta {
       margin-top: 16px;
@@ -185,29 +170,24 @@
 <body>
   <main class="card">
     <div class="amount-label">Amount to pay</div>
-    <div class="amount" id="amountDisplay">₹2349.12</div>
+    <div class="amount" id="amountDisplay">₹2150</div>
 
     <div class="qr-wrap" id="qrcode"></div>
-
-    <button type="button" class="save-btn" onclick="saveQRCode()">Save QR</button>
+    <div class="scan-hint">Scan QR using UPI camera</div>
 
     <div class="divider">or pay with app</div>
 
     <div class="apps">
-      <button type="button" class="app-btn" aria-label="Pay with Paytm" onclick="payWith('paytm')">
-        <img class="app-logo app-logo-paytm" src="assets/paytm-logo.png" alt="Paytm">
-      </button>
       <button type="button" class="app-btn" aria-label="Pay with PhonePe" onclick="payWith('phonepe')">
         <img class="app-logo app-logo-phonepe" src="assets/phonepe-logo.png" alt="PhonePe">
       </button>
-      <button type="button" class="app-btn" aria-label="Pay with Mobikwik" onclick="payWith('mobikwik')">
-        <svg class="app-logo app-logo-mobikwik" xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 122.88 122.88">
-          <path fill="#2172b9" d="M118.89 37a4.61 4.61 0 1 0-4.61 4.62 4.6 4.6 0 0 0 4.61-4.62M97.28 10.18l-7 70.42c1.57.19 4 0 4.43-2.48.67-3.78 6.45-62.74 6.45-62.74s1.06-2.78-3.93-5.2Zm16.17 36.57s-4 1.17-9.2 2.06L101 80.12s-.44 6.67-5.34 6.67h-5.94l-.07.68s-.74 4.59-4.74 5.19-81.43 0-81.43 0S.21 92.06.07 89s0-66.15 0-66.15A6.62 6.62 0 0 1 5.7 18.2c1.78-.23 15.2-2.44 31-5.07l5.28-10a6 6 0 0 1 10.32-.29A5.77 5.77 0 0 0 48.54 1H48a5.87 5.87 0 0 0-5.2 3.12L3.9 78a5.87 5.87 0 0 0 10.38 5.47l28-53.18v43.92a5.81 5.81 0 0 0 5.8 5.79c3.61 0 6-4.51 6.2-4.92l15.4-29.71v25.7a5.79 5.79 0 0 0 11.58 0V21.56a5.78 5.78 0 0 0-11.16-2.14l-.09.14L54.9 48.73l-3.71 7.8 2.68-9.69V10.26C73.8 6.93 92.32 3.81 92.32 3.81s4.9-1.19 5.2 4L97.3 10c1.68-.36 9.6-1.73 10.14 5l-1.11 16s1.36 1 7.27-1.32c0 0 8.31-3.3 9.2 4.94 0 0 1.61 8.44-9.35 12.18Zm3.4-9.72a2.57 2.57 0 1 1-2.57-2.57 2.57 2.57 0 0 1 2.57 2.54Z"/>
-        </svg>
+      <button type="button" class="app-btn" aria-label="Pay with Paytm" onclick="payWith('paytm')">
+        <img class="app-logo app-logo-paytm" src="assets/paytm-logo.png" alt="Paytm">
       </button>
     </div>
 
-    <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">boim-437907667585@boi</div>
+    <div class="meta" id="vpaDisplay" onclick="copyText(payeeVPA, 'UPI ID Copied')">boim-412814491325@boi</div>
+    <div class="meta" id="refDisplay" style="margin-top: 4px; font-family: monospace;" onclick="copyText(uniqueTN, 'Ref Copied')">Ref: —</div>
   </main>
 
   <div id="toast" class="toast">Copied</div>
@@ -215,49 +195,29 @@
   <script>
     const urlParams = new URLSearchParams(window.location.search);
 
-    const payeeVPA = urlParams.get("pa") || urlParams.get("vpa") || "boim-437907667585@boi";
-    const payeeName = urlParams.get("pn") || "KALI KINKAR HALDER";
-    const transactionNote = urlParams.get("tn") || "";
-
     function generateUniqueRef() {
       const timestamp = Date.now().toString(36).toUpperCase();
       const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
       return `TN${timestamp}${rand}`;
     }
 
+    const payeeVPA = urlParams.get("pa") || urlParams.get("vpa") || "boim-412814491325@boi";
+    const payeeName = urlParams.get("pn") || "SAIFUL SARDAR";
+    const merchantCode = urlParams.get("mc") || "7629";
     const uniqueTN = urlParams.get("tn") || urlParams.get("tr") || generateUniqueRef();
 
     const rawAmount = urlParams.get("am") || urlParams.get("amount");
-    const amountVal = rawAmount ? parseFloat(rawAmount) : 2349.12;
-    const amountFixed2 = amountVal.toFixed(2);
-    const amountFormatted = amountFixed2;
+    const parsedAmount = rawAmount ? parseFloat(rawAmount) : 2150;
+    const amountVal = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : 2150;
+    const amountStr = Number.isInteger(amountVal) ? String(amountVal) : amountVal.toFixed(2);
     const amountPaisaInt = Math.round(amountVal * 100);
 
     document.getElementById("vpaDisplay").innerText = payeeVPA;
-    document.getElementById("amountDisplay").innerText = `₹${amountFormatted}`;
+    document.getElementById("refDisplay").innerText = `Ref: ${uniqueTN}`;
+    document.getElementById("amountDisplay").innerText = `₹${amountStr}`;
 
-    /*
-     * BOI Dynamic QR String format for QR Code
-     */
-    function buildBaseQrUrl() {
-      const p = new URLSearchParams({
-        ver: "01",
-        mode: "01",
-        orgid: "180082",
-        pa: payeeVPA,
-        pn: payeeName,
-        mc: "5331",
-        mid: "boim-437907667585",
-        mtid: "boim-437907667585",
-        qrMedium: "04",
-        am: amountFixed2,
-        cu: "INR",
-        tn: transactionNote || uniqueTN
-      });
-      return `upi://pay?${p.toString()}`;
-    }
-
-    const upiString = buildBaseQrUrl();
+    // BOI QR Code (scan-only, live camera)
+    const upiString = `upi://pay?ver=01&mode=01&orgid=180082&pa=${payeeVPA}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&mid=boim-412814491325&mtid=boim-412814491325&qrMedium=04&am=${amountStr}&cu=INR&tn=${encodeURIComponent(uniqueTN)}`;
 
     const qrContainer = document.getElementById("qrcode");
     new QRCode(qrContainer, {
@@ -269,78 +229,30 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
-    /*
-     * ANDROID INTENT & DIRECT APP LAUNCHERS
-     */
-    function isAndroid() {
-      return /Android/i.test(navigator.userAgent);
-    }
-
+    // 1. PhonePe Native Collect (locks amount, works above ₹2,000)
     function buildPhonePeUrl() {
-      const mode = urlParams.get("mode");
-
-      // Якщо явно передано test=native, дозволяємо протестувати старі формати
-      if (mode === "B") {
-        const payloadB = {
-          contact: { type: "EXTERNAL_MERCHANT", name: payeeName, vpa: payeeVPA },
-          p2pPaymentCheckoutParams: { checkoutType: "COLLECT", initialAmount: amountPaisaInt, note: { type: "text", message: uniqueTN }, supportedInstruments: -1 }
-        };
-        return `phonepe://native?data=${btoa(JSON.stringify(payloadB))}&id=p2ppayment`;
-      } else if (mode === "native") {
-        const payloadA = {
-          contact: { cbsName: "", nickName: "", type: "VPA", vpa: payeeVPA },
-          p2pPaymentCheckoutParams: {
-            checkoutType: "DEFAULT", transactionContext: "p2p", initialAmount: amountPaisaInt,
-            currency: "INR", allowAmountEdit: false, note: uniqueTN, disableNotesEdit: true,
-            isByDefaultKnownContact: true, shouldShowUnsavedContactBanner: false, shouldShowMaskedNumber: true,
-            disableViewHistory: true, showQrCodeOption: false, showKeyboard: true, enableSpeechToText: false, isRecurring: false
-          }
-        };
-        return `phonepe://native?data=${btoa(JSON.stringify(payloadA))}&id=p2ppayment`;
-      }
-
-      // ОСНОВНИЙ ВАРІАНТ 1: Системний Android Intent для PhonePe
-      const queryParams = new URLSearchParams({
-        pa: payeeVPA,
-        pn: payeeName,
-        am: amountFixed2,
-        mam: amountFixed2,
-        cu: "INR",
-        tn: uniqueTN,
-        tr: uniqueTN,
-        mc: "5331",
-        mode: "02",
-        orgid: "180082"
-      });
-
-      if (isAndroid()) {
-        return `intent://pay?${queryParams.toString()}#Intent;scheme=upi;package=com.phonepe.app;end`;
-      }
-      return `phonepe://pay?${queryParams.toString()}`;
+      const payload = {
+        contact: {
+          type: "EXTERNAL_MERCHANT",
+          name: payeeName,
+          vpa: payeeVPA
+        },
+        p2pPaymentCheckoutParams: {
+          checkoutType: "COLLECT",
+          initialAmount: amountPaisaInt,
+          note: {
+            type: "text",
+            message: uniqueTN
+          },
+          supportedInstruments: -1
+        }
+      };
+      return `phonepe://native?data=${btoa(JSON.stringify(payload))}&id=p2ppayment`;
     }
 
-    // 2. Paytm: Android Intent або direct URI
+    // 2. Paytm cash_wallet transfer
     function buildPaytmUrl() {
-      const queryParams = new URLSearchParams({
-        pa: payeeVPA,
-        pn: payeeName,
-        am: amountFixed2,
-        cu: "INR",
-        tn: uniqueTN,
-        tr: uniqueTN,
-        mc: "5331",
-        mode: "02"
-      });
-
-      if (isAndroid()) {
-        return `intent://pay?${queryParams.toString()}#Intent;scheme=upi;package=net.one97.paytm;end`;
-      }
-      return `paytmmp://pay?${queryParams.toString()}`;
-    }
-
-    // Mobikwik Handler
-    function buildMobikwikUrl() {
-      return `mobikwik://upi/verifyVpa?vpa=${encodeURIComponent(payeeVPA)}&amount=${encodeURIComponent(amountFixed2)}`;
+      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(uniqueTN)}&featuretype=money_transfer`;
     }
 
     function payWith(app) {
@@ -348,45 +260,7 @@
         window.location.href = buildPhonePeUrl();
       } else if (app === "paytm") {
         window.location.href = buildPaytmUrl();
-      } else if (app === "mobikwik") {
-        window.location.href = buildMobikwikUrl();
       }
-    }
-
-    async function saveQRCode() {
-      const sourceEl = qrContainer.querySelector("canvas") || qrContainer.querySelector("img");
-      if (!sourceEl) return;
-
-      const size = 400;
-      const pad = 44;
-      const exportCanvas = document.createElement("canvas");
-      exportCanvas.width = size;
-      exportCanvas.height = size;
-      const ctx = exportCanvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(sourceEl, pad, pad, size - pad * 2, size - pad * 2);
-
-      const dataUrl = exportCanvas.toDataURL("image/png");
-
-      try {
-        const blob = await (await fetch(dataUrl)).blob();
-        const file = new File([blob], `qr-${amountFixed2}-inr.png`, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: `Payment QR ₹${amountFormatted}` });
-          showToast("QR Code Shared");
-          return;
-        }
-      } catch (err) {}
-
-      const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = `upi-qr-${amountFixed2}-inr.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast("QR Code Saved");
     }
 
     function copyText(val, msg) {

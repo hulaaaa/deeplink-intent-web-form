@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Payment - Mercado Pago</title>
+  <script src="assets/qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: #f7f8fa;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 1px solid #e6e9f0;
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #6b7280;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .amount {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+
+    .qr-wrap {
+      padding: 14px;
+      background: #ffffff;
+      border: 1px solid #eef0f4;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    #qr {
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qr img,
+    #qr canvas {
+      display: block;
+      width: 180px;
+      height: 180px;
+    }
+
+    .cvu-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #475569;
+      word-break: break-all;
+    }
+
+    .cvu-box strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    .pay-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #009ee3;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pay-btn:active {
+      transform: scale(0.985);
+      background: #0082bc;
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="amount-label">Amount to pay</div>
+    <div class="amount">$1.00 ARS</div>
+
+    <div class="qr-wrap">
+      <div id="qr"></div>
+    </div>
+
+    <div class="cvu-box">
+      <strong>CVU (Mercado Pago)</strong>
+      0000003100020026876955
+    </div>
+
+    <a id="payLink" class="pay-btn" href="#">Open Mercado Pago</a>
+    <p class="hint">Tap the button on mobile or scan the QR code</p>
+  </main>
+
+  <script>
+    const flow = {
+      flow_id: "transfers",
+      from: "clipboard_money_out_mla",
+      transfer_method: "cvu",
+      transfer_type: "payout"
+    };
+
+    const account = {
+      bank_id: "0031",
+      bank_name: "Mercado Pago",
+      number: "0000003100020026876955",
+      type_id: "cvu",
+      type_name: "Cuenta digital",
+      owner: {
+        name: "Maria Del Milagro Alderete",
+        identification: {
+          type: "CUIL",
+          number: "27446156735",
+          display_number: "27-44615673-5"
+        }
+      },
+      search_type: "cvu",
+      search_value: "0000003100020026876955",
+      additional_info: {
+        transfer_data_type: "cvu"
+      }
+    };
+
+    const amountPicker = {
+      amount: "1.00",
+      currency: "ARS"
+    };
+
+    const deeplink =
+      "mercadopago://transfer/amount-picker" +
+      "?flow=" + encodeURIComponent(JSON.stringify(flow)) +
+      "&account=" + encodeURIComponent(JSON.stringify(account)) +
+      "&amount_picker=" + encodeURIComponent(JSON.stringify(amountPicker));
+
+    document.getElementById("payLink").href = deeplink;
+
+    new QRCode(document.getElementById("qr"), {
+      text: deeplink,
+      width: 180,
+      height: 180,
+      colorDark: "#0f172a",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  </script>
+</body>
+</html>

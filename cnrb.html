@@ -113,8 +113,8 @@
     .apps {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
     .app-btn {
@@ -148,16 +148,6 @@
 
     .app-logo-phonepe { height: 24px; }
     .app-logo-paytm { height: 20px; }
-
-    .gpay-label {
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: -0.4px;
-      color: #5f6368;
-      display: inline-flex;
-      align-items: center;
-      pointer-events: none;
-    }
 
     .meta {
       margin-top: 16px;
@@ -202,9 +192,6 @@
     <div class="divider">or pay with app</div>
 
     <div class="apps">
-      <button type="button" class="app-btn" aria-label="Pay with GPay" onclick="payWith('gpay')">
-        <span class="gpay-label"><span style="color:#4285f4">G</span>&nbsp;Pay</span>
-      </button>
       <button type="button" class="app-btn" aria-label="Pay with Paytm" onclick="payWith('paytm')">
         <img class="app-logo app-logo-paytm" src="assets/paytm-logo.png" alt="Paytm">
       </button>
@@ -257,12 +244,7 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
-    // 1. GPay Handler
-    function buildGPayUrl() {
-      return `gpay://upi/pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR&refUrl=${encodeURIComponent(refUrl)}`;
-    }
-
-    // 2. Paytm Handler (clean cash_wallet format without mc/tr/mam that break routing, or ?paytm=pay for UPI intent)
+    // 1. Paytm Handler (clean cash_wallet format without mc/tr/mam that break routing, or ?paytm=pay for UPI intent)
     function buildPaytmUrl() {
       if (urlParams.get("paytm") === "pay") {
         return `paytmmp://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR`;
@@ -270,7 +252,7 @@
       return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(uniqueTR)}&featuretype=money_transfer`;
     }
 
-    // 3. PhonePe Handler (EXTERNAL_MERCHANT + COLLECT, or ?phonepe=pay for standard scheme)
+    // 2. PhonePe Handler (EXTERNAL_MERCHANT + COLLECT, or ?phonepe=pay for standard scheme)
     function buildPhonePeUrl() {
       if (urlParams.get("phonepe") === "pay") {
         return `phonepe://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR&refUrl=${encodeURIComponent(refUrl)}`;
@@ -295,9 +277,7 @@
     }
 
     function payWith(app) {
-      if (app === "gpay") {
-        window.location.href = buildGPayUrl();
-      } else if (app === "paytm") {
+      if (app === "paytm") {
         window.location.href = buildPaytmUrl();
       } else if (app === "phonepe") {
         window.location.href = buildPhonePeUrl();

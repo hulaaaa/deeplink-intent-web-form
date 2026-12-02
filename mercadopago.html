@@ -49,7 +49,7 @@
     }
 
     .amount {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 700;
       letter-spacing: -0.03em;
       color: #0f172a;
@@ -58,16 +58,16 @@
     }
 
     .qr-wrap {
-      padding: 14px;
+      padding: 12px;
       background: #ffffff;
       border: 1px solid #eef0f4;
       border-radius: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     #qr {
-      width: 180px;
-      height: 180px;
+      width: 220px;
+      height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -76,8 +76,8 @@
     #qr img,
     #qr canvas {
       display: block;
-      width: 180px;
-      height: 180px;
+      width: 220px;
+      height: 220px;
     }
 
     .cvu-box {
@@ -86,10 +86,16 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       font-size: 12px;
-      color: #475569;
+      color: #334155;
       word-break: break-all;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .cvu-box:active {
+      background: #eef2f7;
     }
 
     .cvu-box strong {
@@ -124,32 +130,109 @@
       background: #0082bc;
     }
 
+    .sub-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sub-btn {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .sub-btn:active {
+      transform: scale(0.97);
+      background: #eef2f7;
+    }
+
     .hint {
       margin-top: 12px;
-      font-size: 12px;
+      font-size: 11px;
       color: #6b7280;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-60px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
     }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="amount-label">Amount to pay</div>
-    <div class="amount">$1.00 ARS</div>
+    <div class="amount" id="amountDisplay">$1.00 ARS</div>
 
     <div class="qr-wrap">
       <div id="qr"></div>
     </div>
 
-    <div class="cvu-box">
-      <strong>CVU (Mercado Pago)</strong>
-      0000003100020026876955
+    <div class="cvu-box" id="cvuBox" onclick="copyText(cvuNumber, 'CVU Copied')">
+      <strong>CVU (Mercado Pago) — Tap to copy</strong>
+      <span id="cvuText">0000003100020026876955</span>
     </div>
 
-    <a id="payLink" class="pay-btn" href="#">Open Mercado Pago</a>
-    <p class="hint">Tap the button on mobile or scan the QR code</p>
+    <a id="payLink" class="pay-btn" href="#" onclick="return openMercadoPago(event)">Open Mercado Pago</a>
+
+    <div class="sub-actions">
+      <a id="directLink" class="sub-btn" href="#">Direct Scheme</a>
+      <button type="button" class="sub-btn" onclick="copyText(deeplink, 'Deeplink Copied')">Copy Deeplink</button>
+    </div>
+
+    <p class="hint">Tap Open Mercado Pago on mobile (Android/iOS) or scan QR</p>
   </main>
 
+  <div id="toast" class="toast">Copied</div>
+
   <script>
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const cvuNumber = urlParams.get("cvu") || "0000003100020026876955";
+    const ownerName = urlParams.get("name") || "Maria Del Milagro Alderete";
+    const idType = urlParams.get("id_type") || "CUIL";
+    const idNumber = urlParams.get("id_num") || "27446156735";
+    const idDisplay = urlParams.get("id_display") || "27-44615673-5";
+
+    const rawAmount = urlParams.get("am") || urlParams.get("amount");
+    const parsedAmount = rawAmount ? parseFloat(rawAmount) : 1.00;
+    const amountVal = Number.isFinite(parsedAmount) && parsedAmount > 0 ? parsedAmount : 1.00;
+    const amountFixed2 = amountVal.toFixed(2);
+
+    document.getElementById("amountDisplay").innerText = `$${amountFixed2} ARS`;
+    document.getElementById("cvuText").innerText = cvuNumber;
+
+    // Exact Mercado Pago clipboard_money_out_mla / amount-picker schema
     const flow = {
       flow_id: "transfers",
       from: "clipboard_money_out_mla",
@@ -158,47 +241,93 @@
     };
 
     const account = {
-      bank_id: "0031",
+      bank_id: "0003",
       bank_name: "Mercado Pago",
-      number: "0000003100020026876955",
+      bank_logo: "https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/7.9.0/mercadopago/180x180.png",
+      number: cvuNumber,
       type_id: "cvu",
       type_name: "Cuenta digital",
       owner: {
-        name: "Maria Del Milagro Alderete",
+        name: ownerName,
         identification: {
-          type: "CUIL",
-          number: "27446156735",
-          display_number: "27-44615673-5"
+          type: idType,
+          number: idNumber,
+          display_number: idDisplay
         }
       },
       search_type: "cvu",
-      search_value: "0000003100020026876955",
+      search_value: cvuNumber,
       additional_info: {
         transfer_data_type: "cvu"
       }
     };
 
     const amountPicker = {
-      amount: "1.00",
+      amount: amountFixed2,
       currency: "ARS"
     };
 
-    const deeplink =
-      "mercadopago://transfer/amount-picker" +
-      "?flow=" + encodeURIComponent(JSON.stringify(flow)) +
+    const query =
+      "flow=" + encodeURIComponent(JSON.stringify(flow)) +
       "&account=" + encodeURIComponent(JSON.stringify(account)) +
       "&amount_picker=" + encodeURIComponent(JSON.stringify(amountPicker));
 
-    document.getElementById("payLink").href = deeplink;
+    const deeplink = "mercadopago://transfer/amount-picker?" + query;
+    const androidIntent =
+      "intent://transfer/amount-picker?" + query +
+      "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
+
+    // Full wrapper payload matching clipboard_p2p_close_loop structure
+    const fullPayload = {
+      from: "clipboard_p2p_close_loop",
+      account: {
+        alias: { id: cvuNumber, type: "cvu" }
+      },
+      deeplink:
+        "mercadopago://transfer/amount-picker" +
+        "?flow=" + JSON.stringify(flow) +
+        "&account=" + JSON.stringify(account) +
+        "&amount_picker=" + JSON.stringify(amountPicker)
+    };
+
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    const primaryUrl = isAndroid ? androidIntent : deeplink;
+    document.getElementById("payLink").href = primaryUrl;
+    document.getElementById("directLink").href = deeplink;
+
+    function openMercadoPago(event) {
+      // Copy CVU silently as fallback for Mercado Pago clipboard_p2p_close_loop detection
+      try { navigator.clipboard?.writeText(cvuNumber); } catch (e) {}
+
+      if (!isAndroid && !isIOS) {
+        event.preventDefault();
+        showToast("Open on phone with Mercado Pago installed");
+        return false;
+      }
+      return true;
+    }
 
     new QRCode(document.getElementById("qr"), {
       text: deeplink,
-      width: 180,
-      height: 180,
+      width: 220,
+      height: 220,
       colorDark: "#0f172a",
       colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
+      correctLevel: QRCode.CorrectLevel.L
     });
+
+    function copyText(val, msg) {
+      navigator.clipboard?.writeText(val).then(() => showToast(msg));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      if (msg) toast.innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
   </script>
 </body>
 </html>

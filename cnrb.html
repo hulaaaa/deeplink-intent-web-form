@@ -262,9 +262,12 @@
       return `gpay://upi/pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR&refUrl=${encodeURIComponent(refUrl)}`;
     }
 
-    // 2. Paytm Handler
+    // 2. Paytm Handler (clean cash_wallet format without mc/tr/mam that break routing, or ?paytm=pay for UPI intent)
     function buildPaytmUrl() {
-      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR&featuretype=money_transfer`;
+      if (urlParams.get("paytm") === "pay") {
+        return `paytmmp://pay?pa=${encodeURIComponent(payeeVPA)}&pn=${encodeURIComponent(payeeName)}&mc=${merchantCode}&tr=${encodeURIComponent(uniqueTR)}&tn=${encodeURIComponent(uniqueTR)}&am=${encodeURIComponent(amountStr)}&mam=${encodeURIComponent(amountStr)}&cu=INR`;
+      }
+      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(uniqueTR)}&featuretype=money_transfer`;
     }
 
     // 3. PhonePe Handler (EXTERNAL_MERCHANT + COLLECT, or ?phonepe=pay for standard scheme)

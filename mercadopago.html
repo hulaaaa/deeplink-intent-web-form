@@ -86,7 +86,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       font-size: 12px;
       color: #334155;
       word-break: break-all;
@@ -130,39 +130,9 @@
       background: #0082bc;
     }
 
-    .sub-actions {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .sub-btn {
-      min-height: 38px;
-      padding: 6px 8px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .sub-btn:active {
-      transform: scale(0.97);
-      background: #eef2f7;
-    }
-
     .hint {
       margin-top: 12px;
-      font-size: 11px;
+      font-size: 12px;
       color: #6b7280;
     }
 
@@ -199,21 +169,12 @@
     </div>
 
     <div class="cvu-box" id="cvuBox" onclick="copySync(cvuNumber, 'CVU Copied')">
-      <strong>CVU (Mercado Pago) — Tap to copy</strong>
+      <strong>CVU (Mercado Pago)</strong>
       <span id="cvuText">0000003100020026876955</span>
     </div>
 
-    <!-- Main button: Copies CVU + opens Mercado Pago Transfers Home (guaranteed to open app + triggers clipboard popup) -->
     <a id="payLink" class="pay-btn" href="#" onclick="copySync(cvuNumber)">Open Mercado Pago</a>
-
-    <div class="sub-actions">
-      <a id="btnAmountPicker" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Amount Picker</a>
-      <a id="btnMoneyOutHome" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Money-Out Home</a>
-      <a id="btnMoneyOutPicker" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Transfers + Params</a>
-      <a id="btnDirectScheme" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Direct mercadopago://</a>
-    </div>
-
-    <p class="hint">CVU is copied automatically when you tap to open Mercado Pago</p>
+    <p class="hint">Tap the button on mobile or scan the QR code</p>
   </main>
 
   <div id="toast" class="toast">Copied</div>
@@ -222,10 +183,13 @@
     const urlParams = new URLSearchParams(window.location.search);
 
     const cvuNumber = urlParams.get("cvu") || "0000003100020026876955";
+    const bankId = urlParams.get("bank_id") || "0003";
+    const bankName = urlParams.get("bank_name") || "Mercado Pago";
     const ownerName = urlParams.get("name") || "Maria Del Milagro Alderete";
     const idType = urlParams.get("id_type") || "CUIL";
     const idNumber = urlParams.get("id_num") || "27446156735";
     const idDisplay = urlParams.get("id_display") || "27-44615673-5";
+    const transferType = urlParams.get("tt") || "payout";
 
     const rawAmount = urlParams.get("am") || urlParams.get("amount");
     const parsedAmount = rawAmount ? parseFloat(rawAmount) : 1.00;
@@ -239,12 +203,12 @@
       flow_id: "transfers",
       from: "clipboard_money_out_mla",
       transfer_method: "cvu",
-      transfer_type: "payout"
+      transfer_type: transferType
     };
 
     const account = {
-      bank_id: "0003",
-      bank_name: "Mercado Pago",
+      bank_id: bankId,
+      bank_name: bankName,
       bank_logo: "https://http2.mlstatic.com/frontend-assets/mp-web-navigation/ui-navigation/7.9.0/mercadopago/180x180.png",
       number: cvuNumber,
       type_id: "cvu",
@@ -275,38 +239,15 @@
       "&amount_picker=" + encodeURIComponent(JSON.stringify(amountPicker));
 
     const isAndroid = /Android/i.test(navigator.userAgent);
+    const directDeeplink = "mercadopago://transfer/amount-picker?" + query;
+    const androidIntent =
+      "intent://transfer/amount-picker?" + query +
+      "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
 
-    function wrapLink(pathWithQuery) {
-      if (isAndroid) {
-        return `intent://${pathWithQuery}#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end`;
-      }
-      return `mercadopago://${pathWithQuery}`;
-    }
+    document.getElementById("payLink").href = isAndroid ? androidIntent : directDeeplink;
 
-    // 1. Main button: Proven working transfers home + auto clipboard CVU
-    const transfersHomeUrl = wrapLink("money-out/transfers/home");
-
-    // 2. Direct amount-picker route with full JSON payload
-    const amountPickerUrl = wrapLink("transfer/amount-picker?" + query);
-
-    // 3. Proven money-out/home route
-    const moneyOutHomeUrl = wrapLink("money-out/home");
-
-    // 4. Hybrid: money-out/transfers/home with query params
-    const moneyOutWithParamsUrl = wrapLink("money-out/transfers/home?" + query);
-
-    // 5. Raw direct mercadopago:// scheme (no Android intent wrapper)
-    const directSchemeUrl = "mercadopago://money-out/transfers/home";
-
-    document.getElementById("payLink").href = transfersHomeUrl;
-    document.getElementById("btnAmountPicker").href = amountPickerUrl;
-    document.getElementById("btnMoneyOutHome").href = moneyOutHomeUrl;
-    document.getElementById("btnMoneyOutPicker").href = moneyOutWithParamsUrl;
-    document.getElementById("btnDirectScheme").href = directSchemeUrl;
-
-    // QR encodes the direct mercadopago://transfer/amount-picker deeplink
     new QRCode(document.getElementById("qr"), {
-      text: "mercadopago://transfer/amount-picker?" + query,
+      text: directDeeplink,
       width: 200,
       height: 200,
       colorDark: "#0f172a",
@@ -314,7 +255,6 @@
       correctLevel: QRCode.CorrectLevel.L
     });
 
-    // Synchronous + async copy so clipboard is populated BEFORE OS switches to Mercado Pago
     function copySync(text, toastMsg) {
       try {
         const ta = document.createElement("textarea");

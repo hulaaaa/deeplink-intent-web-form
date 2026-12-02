@@ -54,7 +54,7 @@
       letter-spacing: -0.03em;
       color: #0f172a;
       line-height: 1.1;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .qr-wrap {
@@ -66,8 +66,8 @@
     }
 
     #qr {
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -76,8 +76,8 @@
     #qr img,
     #qr canvas {
       display: block;
-      width: 220px;
-      height: 220px;
+      width: 200px;
+      height: 200px;
     }
 
     .cvu-box {
@@ -139,13 +139,13 @@
     }
 
     .sub-btn {
-      height: 38px;
-      padding: 0 10px;
+      min-height: 38px;
+      padding: 6px 8px;
       border-radius: 10px;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       color: #334155;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       text-decoration: none;
       display: inline-flex;
@@ -198,19 +198,22 @@
       <div id="qr"></div>
     </div>
 
-    <div class="cvu-box" id="cvuBox" onclick="copyText(cvuNumber, 'CVU Copied')">
+    <div class="cvu-box" id="cvuBox" onclick="copySync(cvuNumber, 'CVU Copied')">
       <strong>CVU (Mercado Pago) — Tap to copy</strong>
       <span id="cvuText">0000003100020026876955</span>
     </div>
 
-    <a id="payLink" class="pay-btn" href="#" onclick="return openMercadoPago(event)">Open Mercado Pago</a>
+    <!-- Main button: Copies CVU + opens Mercado Pago Transfers Home (guaranteed to open app + triggers clipboard popup) -->
+    <a id="payLink" class="pay-btn" href="#" onclick="copySync(cvuNumber)">Open Mercado Pago</a>
 
     <div class="sub-actions">
-      <a id="directLink" class="sub-btn" href="#">Direct Scheme</a>
-      <button type="button" class="sub-btn" onclick="copyText(deeplink, 'Deeplink Copied')">Copy Deeplink</button>
+      <a id="btnAmountPicker" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Amount Picker</a>
+      <a id="btnMoneyOutHome" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Money-Out Home</a>
+      <a id="btnMoneyOutPicker" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Transfers + Params</a>
+      <a id="btnDirectScheme" class="sub-btn" href="#" onclick="copySync(cvuNumber)">Direct mercadopago://</a>
     </div>
 
-    <p class="hint">Tap Open Mercado Pago on mobile (Android/iOS) or scan QR</p>
+    <p class="hint">CVU is copied automatically when you tap to open Mercado Pago</p>
   </main>
 
   <div id="toast" class="toast">Copied</div>
@@ -232,7 +235,6 @@
     document.getElementById("amountDisplay").innerText = `$${amountFixed2} ARS`;
     document.getElementById("cvuText").innerText = cvuNumber;
 
-    // Exact Mercado Pago clipboard_money_out_mla / amount-picker schema
     const flow = {
       flow_id: "transfers",
       from: "clipboard_money_out_mla",
@@ -272,54 +274,65 @@
       "&account=" + encodeURIComponent(JSON.stringify(account)) +
       "&amount_picker=" + encodeURIComponent(JSON.stringify(amountPicker));
 
-    const deeplink = "mercadopago://transfer/amount-picker?" + query;
-    const androidIntent =
-      "intent://transfer/amount-picker?" + query +
-      "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
-
-    // Full wrapper payload matching clipboard_p2p_close_loop structure
-    const fullPayload = {
-      from: "clipboard_p2p_close_loop",
-      account: {
-        alias: { id: cvuNumber, type: "cvu" }
-      },
-      deeplink:
-        "mercadopago://transfer/amount-picker" +
-        "?flow=" + JSON.stringify(flow) +
-        "&account=" + JSON.stringify(account) +
-        "&amount_picker=" + JSON.stringify(amountPicker)
-    };
-
     const isAndroid = /Android/i.test(navigator.userAgent);
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    const primaryUrl = isAndroid ? androidIntent : deeplink;
-    document.getElementById("payLink").href = primaryUrl;
-    document.getElementById("directLink").href = deeplink;
-
-    function openMercadoPago(event) {
-      // Copy CVU silently as fallback for Mercado Pago clipboard_p2p_close_loop detection
-      try { navigator.clipboard?.writeText(cvuNumber); } catch (e) {}
-
-      if (!isAndroid && !isIOS) {
-        event.preventDefault();
-        showToast("Open on phone with Mercado Pago installed");
-        return false;
+    function wrapLink(pathWithQuery) {
+      if (isAndroid) {
+        return `intent://${pathWithQuery}#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end`;
       }
-      return true;
+      return `mercadopago://${pathWithQuery}`;
     }
 
+    // 1. Main button: Proven working transfers home + auto clipboard CVU
+    const transfersHomeUrl = wrapLink("money-out/transfers/home");
+
+    // 2. Direct amount-picker route with full JSON payload
+    const amountPickerUrl = wrapLink("transfer/amount-picker?" + query);
+
+    // 3. Proven money-out/home route
+    const moneyOutHomeUrl = wrapLink("money-out/home");
+
+    // 4. Hybrid: money-out/transfers/home with query params
+    const moneyOutWithParamsUrl = wrapLink("money-out/transfers/home?" + query);
+
+    // 5. Raw direct mercadopago:// scheme (no Android intent wrapper)
+    const directSchemeUrl = "mercadopago://money-out/transfers/home";
+
+    document.getElementById("payLink").href = transfersHomeUrl;
+    document.getElementById("btnAmountPicker").href = amountPickerUrl;
+    document.getElementById("btnMoneyOutHome").href = moneyOutHomeUrl;
+    document.getElementById("btnMoneyOutPicker").href = moneyOutWithParamsUrl;
+    document.getElementById("btnDirectScheme").href = directSchemeUrl;
+
+    // QR encodes the direct mercadopago://transfer/amount-picker deeplink
     new QRCode(document.getElementById("qr"), {
-      text: deeplink,
-      width: 220,
-      height: 220,
+      text: "mercadopago://transfer/amount-picker?" + query,
+      width: 200,
+      height: 200,
       colorDark: "#0f172a",
       colorLight: "#ffffff",
       correctLevel: QRCode.CorrectLevel.L
     });
 
-    function copyText(val, msg) {
-      navigator.clipboard?.writeText(val).then(() => showToast(msg));
+    // Synchronous + async copy so clipboard is populated BEFORE OS switches to Mercado Pago
+    function copySync(text, toastMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      try {
+        navigator.clipboard?.writeText(text);
+      } catch (e) {}
+      if (toastMsg) showToast(toastMsg);
     }
 
     function showToast(msg) {

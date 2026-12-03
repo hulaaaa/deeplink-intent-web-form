@@ -264,7 +264,26 @@
     const routerDeeplink = "mercadopago://" + routerPath;
     const routerIntent = "intent://" + routerPath + "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
 
-    document.getElementById("payLink").href = isAndroid ? routerIntent : routerDeeplink;
+    const redirectorParams = new URLSearchParams({
+      input_type: "cvu",
+      input_data: cvuNumber,
+      amount: amountFixed2,
+      pill_amount: amountFixed2,
+      flow_id: "intra_psp"
+    });
+    const reason = urlParams.get("reason") || urlParams.get("tn");
+    if (reason) {
+      redirectorParams.set("reason", reason);
+    }
+    const redirectorPath = "mplayer/send_money_redirector?" + redirectorParams.toString();
+    const redirectorDeeplink = "mercadopago://" + redirectorPath;
+    const redirectorIntent = "intent://" + redirectorPath + "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
+
+    const isMpCvu = cvuNumber.startsWith("00000031");
+    const primaryDeeplink = isMpCvu ? redirectorDeeplink : routerDeeplink;
+    const primaryIntent = isMpCvu ? redirectorIntent : routerIntent;
+
+    document.getElementById("payLink").href = isAndroid ? primaryIntent : primaryDeeplink;
     document.getElementById("amountPickerLink").href = isAndroid ? androidIntent : directDeeplink;
     document.getElementById("homeLink").href = isAndroid
       ? "intent://money-out/transfers/home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
@@ -272,10 +291,10 @@
     document.getElementById("moneyOutLink").href = isAndroid
       ? "intent://money-out/home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
       : "mercadopago://money-out/home";
-    document.getElementById("directLink").href = directDeeplink;
+    document.getElementById("directLink").href = primaryDeeplink;
 
     new QRCode(document.getElementById("qr"), {
-      text: routerDeeplink,
+      text: primaryDeeplink,
       width: 200,
       height: 200,
       colorDark: "#0f172a",

@@ -179,7 +179,8 @@
       <span id="cvuText">0000003100020026876955</span>
     </div>
 
-    <a id="payLink" class="pay-btn" href="#">Open transfer</a>
+    <a id="payLink" class="pay-btn" href="#">Open transfer with CVU and amount</a>
+    <a id="amountPickerLink" class="route-link" href="#">Test original amount picker</a>
     <a id="homeLink" class="route-link" href="#">Open transfers home</a>
     <a id="moneyOutLink" class="route-link" href="#">Open money-out home</a>
     <a id="directLink" class="route-link" href="#">Open transfer with direct link</a>
@@ -253,7 +254,17 @@
       "intent://transfer/amount-picker?" + query +
       "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
 
-    document.getElementById("payLink").href = isAndroid ? androidIntent : directDeeplink;
+    const routerData = {
+      from: "clipboard_money_out_mla",
+      account: { alias: { id: cvuNumber, type: "cvu" } },
+      amount: amountFixed2
+    };
+    const routerPath = "money-out/transfers/new?data=" + encodeURIComponent(JSON.stringify(routerData));
+    const routerDeeplink = "mercadopago://" + routerPath;
+    const routerIntent = "intent://" + routerPath + "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
+
+    document.getElementById("payLink").href = isAndroid ? routerIntent : routerDeeplink;
+    document.getElementById("amountPickerLink").href = isAndroid ? androidIntent : directDeeplink;
     document.getElementById("homeLink").href = isAndroid
       ? "intent://money-out/transfers/home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
       : "mercadopago://money-out/transfers/home";
@@ -263,7 +274,7 @@
     document.getElementById("directLink").href = directDeeplink;
 
     new QRCode(document.getElementById("qr"), {
-      text: directDeeplink,
+      text: routerDeeplink,
       width: 200,
       height: 200,
       colorDark: "#0f172a",

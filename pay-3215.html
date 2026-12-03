@@ -150,7 +150,7 @@
 <body oncontextmenu="return false;" ondragstart="return false;">
   <main class="card">
     <div class="amount-label">Amount to pay</div>
-    <div class="amount">₹3215</div>
+    <div class="amount">₹2234</div>
 
     <div class="qr-wrap" id="qrcode" aria-label="Payment QR Code"></div>
     <div class="scan-hint">Scan QR using UPI camera</div>
@@ -168,7 +168,7 @@
   </main>
 
   <script>
-    const SIGNED_PARAMS = "ver=01&mode=16&orgid=180082&tid=BOI30a66359210c46a68d798cc8e245e6a7&tn=bill&pa=boim-412814491325@boi&pn=SAIFUL%20SARDAR&mc=7629&am=3215.0&cu=INR&mid=boim-412814491325&mtid=boim-412814491325&QRexpire=2026-12-03T17:03:08+05:30&QRts=2026-12-03T16:58:08+05:30&sign=MEQCIBZgj/2JfzY+AIuKH0V+02+FPRfQTrcNIWEYKOAo4ZzfAiBvPrz9kpf7RJZjPYxP14JfpVu3RbaSuSHCiszkqnFljQ==";
+    const SIGNED_PARAMS = "ver=01&mode=16&orgid=180082&tid=BOI27caf466cd254c62b898ff8018a2446d&tn=bill321&pa=boim-412814491325@boi&pn=SAIFUL%20SARDAR&mc=7629&am=2234.0&cu=INR&mid=boim-412814491325&mtid=boim-412814491325&QRexpire=2026-12-03T17:12:24+05:30&QRts=2026-12-03T17:07:24+05:30&sign=MEYCIQDsZgcHUsNxElO4unWIa2Ybmt44/6uYR575iqLcDTljYQIhAKYtXv2NR6e0QWV4lFSFDTBSnQjqX35R5V/nQFSgYQNF";
     const SIGNED_UPI_URI = `upi://pay?${SIGNED_PARAMS}`;
 
     new QRCode(document.getElementById("qrcode"), {

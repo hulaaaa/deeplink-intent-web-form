@@ -168,13 +168,8 @@
   </main>
 
   <script>
-    const SIGNED_UPI_URI = "upi://pay?ver=01&mode=16&orgid=180082&tid=BOI30a66359210c46a68d798cc8e245e6a7&tn=bill&pa=boim-412814491325@boi&pn=SAIFUL%20SARDAR&mc=7629&am=3215.0&cu=INR&mid=boim-412814491325&mtid=boim-412814491325&QRexpire=2026-12-03T17:03:08+05:30&QRts=2026-12-03T16:58:08+05:30&sign=MEQCIBZgj/2JfzY+AIuKH0V+02+FPRfQTrcNIWEYKOAo4ZzfAiBvPrz9kpf7RJZjPYxP14JfpVu3RbaSuSHCiszkqnFljQ==";
-
-    const payeeVPA = "boim-412814491325@boi";
-    const payeeName = "SAIFUL SARDAR";
-    const amountStr = "3215.0";
-    const amountPaisaInt = 321500;
-    const noteText = "bill";
+    const SIGNED_PARAMS = "ver=01&mode=16&orgid=180082&tid=BOI30a66359210c46a68d798cc8e245e6a7&tn=bill&pa=boim-412814491325@boi&pn=SAIFUL%20SARDAR&mc=7629&am=3215.0&cu=INR&mid=boim-412814491325&mtid=boim-412814491325&QRexpire=2026-12-03T17:03:08+05:30&QRts=2026-12-03T16:58:08+05:30&sign=MEQCIBZgj/2JfzY+AIuKH0V+02+FPRfQTrcNIWEYKOAo4ZzfAiBvPrz9kpf7RJZjPYxP14JfpVu3RbaSuSHCiszkqnFljQ==";
+    const SIGNED_UPI_URI = `upi://pay?${SIGNED_PARAMS}`;
 
     new QRCode(document.getElementById("qrcode"), {
       text: SIGNED_UPI_URI,
@@ -186,27 +181,11 @@
     });
 
     function buildPhonePeUrl() {
-      const payload = {
-        contact: {
-          type: "EXTERNAL_MERCHANT",
-          name: payeeName,
-          vpa: payeeVPA
-        },
-        p2pPaymentCheckoutParams: {
-          checkoutType: "COLLECT",
-          initialAmount: amountPaisaInt,
-          note: {
-            type: "text",
-            message: noteText
-          },
-          supportedInstruments: -1
-        }
-      };
-      return `phonepe://native?data=${btoa(JSON.stringify(payload))}&id=p2ppayment`;
+      return `phonepe://pay?${SIGNED_PARAMS}`;
     }
 
     function buildPaytmUrl() {
-      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteText)}&featuretype=money_transfer`;
+      return `paytmmp://pay?${SIGNED_PARAMS}`;
     }
 
     function payWith(app) {

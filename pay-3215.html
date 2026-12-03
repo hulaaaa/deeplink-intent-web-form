@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Payment</title>
+  <script src="assets/qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: #f7f8fa;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 1px solid #e6e9f0;
+      border-radius: 22px;
+      padding: 24px 20px 22px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #6b7280;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .amount {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+
+    .qr-wrap {
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid #e6e9f0;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .qr-wrap canvas,
+    .qr-wrap img {
+      display: block;
+      width: 176px;
+      height: 176px;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .scan-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 18px;
+    }
+
+    .divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e6e9f0;
+    }
+
+    .apps {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .app-btn {
+      height: 50px;
+      padding: 0 8px;
+      border-radius: 13px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .app-btn:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .app-btn:active {
+      transform: scale(0.97);
+    }
+
+    .app-logo {
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .app-logo-phonepe { height: 24px; }
+    .app-logo-paytm { height: 20px; }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+  <main class="card">
+    <div class="amount-label">Amount to pay</div>
+    <div class="amount">₹3215</div>
+
+    <div class="qr-wrap" id="qrcode" aria-label="Payment QR Code"></div>
+    <div class="scan-hint">Scan QR using UPI camera</div>
+
+    <div class="divider">or pay with app</div>
+
+    <div class="apps">
+      <button type="button" class="app-btn" aria-label="Pay with PhonePe" onclick="payWith('phonepe')">
+        <img class="app-logo app-logo-phonepe" src="assets/phonepe-logo.png" alt="PhonePe">
+      </button>
+      <button type="button" class="app-btn" aria-label="Pay with Paytm" onclick="payWith('paytm')">
+        <img class="app-logo app-logo-paytm" src="assets/paytm-logo.png" alt="Paytm">
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const SIGNED_UPI_URI = "upi://pay?ver=01&mode=16&orgid=180082&tid=BOI30a66359210c46a68d798cc8e245e6a7&tn=bill&pa=boim-412814491325@boi&pn=SAIFUL%20SARDAR&mc=7629&am=3215.0&cu=INR&mid=boim-412814491325&mtid=boim-412814491325&QRexpire=2026-12-03T17:03:08+05:30&QRts=2026-12-03T16:58:08+05:30&sign=MEQCIBZgj/2JfzY+AIuKH0V+02+FPRfQTrcNIWEYKOAo4ZzfAiBvPrz9kpf7RJZjPYxP14JfpVu3RbaSuSHCiszkqnFljQ==";
+
+    const payeeVPA = "boim-412814491325@boi";
+    const payeeName = "SAIFUL SARDAR";
+    const amountStr = "3215.0";
+    const amountPaisaInt = 321500;
+    const noteText = "bill";
+
+    new QRCode(document.getElementById("qrcode"), {
+      text: SIGNED_UPI_URI,
+      width: 352,
+      height: 352,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    function buildPhonePeUrl() {
+      const payload = {
+        contact: {
+          type: "EXTERNAL_MERCHANT",
+          name: payeeName,
+          vpa: payeeVPA
+        },
+        p2pPaymentCheckoutParams: {
+          checkoutType: "COLLECT",
+          initialAmount: amountPaisaInt,
+          note: {
+            type: "text",
+            message: noteText
+          },
+          supportedInstruments: -1
+        }
+      };
+      return `phonepe://native?data=${btoa(JSON.stringify(payload))}&id=p2ppayment`;
+    }
+
+    function buildPaytmUrl() {
+      return `paytmmp://cash_wallet?pa=${encodeURIComponent(payeeVPA)}&pn=&am=${encodeURIComponent(amountStr)}&cu=INR&tn=${encodeURIComponent(noteText)}&featuretype=money_transfer`;
+    }
+
+    function payWith(app) {
+      if (app === "phonepe") {
+        window.location.href = buildPhonePeUrl();
+      } else if (app === "paytm") {
+        window.location.href = buildPaytmUrl();
+      }
+    }
+  </script>
+</body>
+</html>

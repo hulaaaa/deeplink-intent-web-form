@@ -113,7 +113,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: #009ee3;
+      background: #0073a6;
       color: #ffffff;
       border: none;
       border-radius: 14px;
@@ -127,13 +127,19 @@
 
     .pay-btn:active {
       transform: scale(0.985);
-      background: #0082bc;
+      background: #005e88;
     }
 
     .hint {
       margin-top: 12px;
       font-size: 12px;
       color: #6b7280;
+    }
+
+    .route-link {
+      margin-top: 12px;
+      color: #007eb5;
+      font-size: 13px;
     }
 
     .toast {
@@ -173,8 +179,11 @@
       <span id="cvuText">0000003100020026876955</span>
     </div>
 
-    <a id="payLink" class="pay-btn" href="#" onclick="copySync(cvuNumber)">Open Mercado Pago</a>
-    <p class="hint">Tap the button on mobile or scan the QR code</p>
+    <a id="payLink" class="pay-btn" href="#">Open transfer</a>
+    <a id="homeLink" class="route-link" href="#">Open transfers home</a>
+    <a id="moneyOutLink" class="route-link" href="#">Open money-out home</a>
+    <a id="directLink" class="route-link" href="#">Open transfer with direct link</a>
+    <p class="hint">If opened in Telegram, open this page in Chrome. Tap the CVU above to copy it.</p>
   </main>
 
   <div id="toast" class="toast">Copied</div>
@@ -245,6 +254,13 @@
       "#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end";
 
     document.getElementById("payLink").href = isAndroid ? androidIntent : directDeeplink;
+    document.getElementById("homeLink").href = isAndroid
+      ? "intent://money-out/transfers/home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
+      : "mercadopago://money-out/transfers/home";
+    document.getElementById("moneyOutLink").href = isAndroid
+      ? "intent://money-out/home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
+      : "mercadopago://money-out/home";
+    document.getElementById("directLink").href = directDeeplink;
 
     new QRCode(document.getElementById("qr"), {
       text: directDeeplink,

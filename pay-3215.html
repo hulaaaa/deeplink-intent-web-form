@@ -110,7 +110,7 @@
     .apps {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
@@ -158,6 +158,9 @@
     <div class="divider">or pay with app</div>
 
     <div class="apps">
+      <button type="button" class="app-btn" aria-label="Pay with GPay" onclick="payWith('gpay')" style="font-weight:700;font-size:15px;color:#111827;">
+        GPay
+      </button>
       <button type="button" class="app-btn" aria-label="Pay with PhonePe" onclick="payWith('phonepe')">
         <img class="app-logo app-logo-phonepe" src="assets/phonepe-logo.png" alt="PhonePe">
       </button>
@@ -180,6 +183,10 @@
       correctLevel: QRCode.CorrectLevel.M
     });
 
+    function buildGPayUrl() {
+      return `intent://pay?${SIGNED_PARAMS}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end`;
+    }
+
     function buildPhonePeUrl() {
       return `phonepe://pay?${SIGNED_PARAMS}`;
     }
@@ -189,7 +196,9 @@
     }
 
     function payWith(app) {
-      if (app === "phonepe") {
+      if (app === "gpay") {
+        window.location.href = buildGPayUrl();
+      } else if (app === "phonepe") {
         window.location.href = buildPhonePeUrl();
       } else if (app === "paytm") {
         window.location.href = buildPaytmUrl();

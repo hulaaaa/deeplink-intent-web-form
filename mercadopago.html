@@ -257,7 +257,8 @@
     const routerData = {
       from: "clipboard_money_out_mla",
       account: { alias: { id: cvuNumber, type: "cvu" } },
-      amount: amountFixed2
+      amount: amountFixed2,
+      transfer_calculator: { amount: Number(amountFixed2) }
     };
     const routerPath = "money-out/transfers/new?data=" + encodeURIComponent(JSON.stringify(routerData));
     const routerDeeplink = "mercadopago://" + routerPath;
